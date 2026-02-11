@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hospital Appointment No-Show Predictor</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    body{
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(-45deg,#0f0c29,#302b63,#24243e);
+      background-size:400% 400%;
+      animation:gradientShift 15s ease infinite;
+      min-height:100vh;
+      color:white;
+    }
+
+    @keyframes gradientShift{
+      0%{background-position:0% 50%;}
+      50%{background-position:100% 50%;}
+      100%{background-position:0% 50%;}
+    }
+
+    header{
+      padding:2.5rem;
+      text-align:center;
+      background:rgba(0,0,0,0.4);
+      backdrop-filter:blur(10px);
+    }
+
+    header h1{
+      font-family:'Orbitron',sans-serif;
+      font-size:2.5rem;
+      background: linear-gradient(135deg,#a78bfa,#ec4899);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p{
+      margin-top:10px;
+      color:#e0e7ff;
+    }
+
+    .container{
+      max-width:1300px;
+      margin:3rem auto;
+      padding:0 2rem;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:2rem;
+    }
+
+    .form-section{
+      background:rgba(255,255,255,0.08);
+      padding:2.5rem;
+      border-radius:20px;
+      backdrop-filter:blur(15px);
+      box-shadow:0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    label{
+      display:block;
+      margin:12px 0 6px;
+      font-size:0.85rem;
+      font-weight:600;
+      text-transform:uppercase;
+      color:#e0e7ff;
+    }
+
+    input,select{
+      width:100%;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.2);
+      background:rgba(255,255,255,0.1);
+      color:white;
+      font-size:1rem;
+    }
+
+    select option{
+      background:#111827;
+    }
+
+    .predict-btn{
+      width:100%;
+      padding:15px;
+      margin-top:20px;
+      border:none;
+      border-radius:15px;
+      cursor:pointer;
+      font-size:1.1rem;
+      font-family:'Orbitron',sans-serif;
+      background:linear-gradient(135deg,#8b5cf6,#ec4899);
+      color:white;
+      font-weight:700;
+    }
+
+    #resultBox{
+      margin-top:20px;
+      padding:18px;
+      border-radius:15px;
+      display:none;
+      background:rgba(0,0,0,0.35);
+      border:1px solid rgba(255,255,255,0.2);
+    }
+
+    .image-section{
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    .image-section img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    footer{
+      text-align:center;
+      padding:2rem;
+      margin-top:2rem;
+      color:#e0e7ff;
+      font-style:italic;
+    }
+
+    @media(max-width:900px){
+      .container{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Hospital No-Show Prediction</h1>
+  <p>Predict whether a patient will miss their appointment</p>
+</header>
+
+<div class="container">
+
+  <!-- FORM SECTION -->
+  <div class="form-section">
+    <h2>Enter Patient Details</h2>
+
+    <form id="predictionForm">
+
+      <label>Gender</label>
+      <select id="gender" required>
+        <option value="">Select</option>
+        <option value="M">Male</option>
+        <option value="F">Female</option>
+      </select>
+
+      <label>Age</label>
+      <input type="number" id="age" min="1" max="120" required>
+
+      <label>Neighbourhood</label>
+      <input type="text" id="neighbourhood" placeholder="Eg: CENTRO" required>
+
+      <label>Waiting Days</label>
+      <input type="number" id="waitingDays" min="0" required>
+
+      <label>Scholarship</label>
+      <select id="scholarship" required>
+        <option value="0">No</option>
+        <option value="1">Yes</option>
+      </select>
+
+      <label>Hypertension</label>
+      <select id="hypertension" required>
+        <option value="0">No</option>
+        <option value="1">Yes</option>
+      </select>
+
+      <label>Diabetes</label>
+      <select id="diabetes" required>
+        <option value="0">No</option>
+        <option value="1">Yes</option>
+      </select>
+
+      <label>Alcoholism</label>
+      <select id="alcoholism" required>
+        <option value="0">No</option>
+        <option value="1">Yes</option>
+      </select>
+
+      <label>Handcap</label>
+      <select id="handicap" required>
+        <option value="0">No</option>
+        <option value="1">Yes</option>
+      </select>
+
+      <label>SMS Received</label>
+      <select id="sms" required>
+        <option value="0">No</option>
+        <option value="1">Yes</option>
+      </select>
+
+      <button type="submit" class="predict-btn">
+        Predict No-Show Risk
+      </button>
+
+    </form>
+
+    <!-- RESULT BOX -->
+    <div id="resultBox"></div>
+
+  </div>
+
+  <!-- IMAGE SECTION -->
+  <div class="image-section">
+    <img src="C:\Users\HP\Desktop\hospital_appointment_no_show\static\hospital.png" alt="Hospital Appointment">
+  </div>
+
+</div>
+
+<footer>
+  "Every appointment kept is a step towards better health."
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+document.getElementById("predictionForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const button = document.querySelector(".predict-btn");
+  button.disabled = true;
+  button.innerText = "Predicting...";
+
+  // ✅ Collect Form Data
+  const formData = {
+    Gender: document.getElementById("gender").value,
+    Age: parseInt(document.getElementById("age").value),
+
+    Neighbourhood: document.getElementById("neighbourhood").value,
+    WaitingDays: parseInt(document.getElementById("waitingDays").value),
+
+    Scholarship: parseInt(document.getElementById("scholarship").value),
+    Hipertension: parseInt(document.getElementById("hypertension").value),
+    Diabetes: parseInt(document.getElementById("diabetes").value),
+    Alcoholism: parseInt(document.getElementById("alcoholism").value),
+    Handcap: parseInt(document.getElementById("handicap").value),
+
+    SMS_received: parseInt(document.getElementById("sms").value)
+  };
+
+  console.log("Sending Data:", formData);
+
+  // ✅ Send Request to FastAPI Backend
+  fetch("http://127.0.0.1:8000/predict", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(formData)
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    console.log("Backend Response:", data);
+
+    button.disabled = false;
+    button.innerText = "Predict No-Show Risk";
+
+    const resultBox = document.getElementById("resultBox");
+    resultBox.style.display = "block";
+
+    resultBox.innerHTML = `
+      <h3>Prediction Result</h3>
+      <p><b>No-Show Probability:</b> ${data.no_show_probability}</p>
+      <p><b>Risk Level:</b> ${data.risk_level}</p>
+      <p><b>Recommended Action:</b> ${data.recommended_action}</p>
+    `;
+  })
+  .catch(err => {
+    button.disabled = false;
+    button.innerText = "Predict No-Show Risk";
+    alert("❌ Backend not reachable! Please start FastAPI.");
+    console.error(err);
+  });
+
+});
+</script>
+
+</body>
+</html>
